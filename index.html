@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Beat the Noise</title>
+<style>
+:root{
+  --ink:#1d2320;--paper:#f6f3ea;--card:#fffdf8;--line:#dcd8cc;--muted:#6b716d;
+  --accent:#356d59;--tile:#e8e4d6;--tile-hover:#dfdacb;--sel:#2f5e4d;
+  --g0:#f3b37a;--g1:#a8cf8a;--g2:#93bde3;--g3:#c4a1dc;--noise:#d9d5c9;
+  --theme:#9cd1cf;--thru:#f2c768;--trace:#cfc9b6;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.hidden{display:none!important}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--accent);margin:0}
+h1{font:700 clamp(40px,8vw,64px)/.95 var(--serif);margin:8px 0 10px}
+h2{font:700 26px/1.15 var(--serif);margin:0 0 6px}
+h3{font:700 18px/1.2 var(--serif);margin:0 0 8px}
+.lede{font:19px/1.4 var(--serif);margin:0 0 6px;max-width:620px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 6px 22px #0000000a}
+.steplabel{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;text-transform:uppercase}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.choice:hover{border-color:#b9b4a4}
+.choice.active{border-color:var(--accent);box-shadow:0 0 0 3px #356d5926}
+.choice b{display:block;font:700 20px var(--serif);margin-bottom:4px}
+.choice .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--accent);margin-bottom:6px;text-transform:uppercase}
+.choice span.d{display:block;color:var(--muted);font-size:14px;line-height:1.4}
+.choice .spec{display:block;margin-top:9px;font-size:13px;font-weight:600;color:var(--ink);line-height:1.45}
+.mini{display:grid;gap:3px;margin:10px 0 4px;width:max-content}
+.mini i{display:block;width:13px;height:13px;border-radius:3px;background:var(--tile)}
+.mini.dots i{border-radius:50%}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{border-radius:999px;padding:11px 20px;cursor:pointer;font-weight:700;border:1.5px solid var(--ink);background:transparent}
+.pill.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill:disabled{opacity:.35;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.fine{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* ---------- game chrome ---------- */
+.gamebar{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.gamebar .title{font:700 22px var(--serif)}
+.chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+.chip.osc{background:#e6f0df;border-color:#bfd6b0}
+.back{background:none;border:0;cursor:pointer;font-weight:700;padding:6px 2px;color:var(--muted)}
+.instr{text-align:center;font-size:16px;margin:4px 0 14px}
+.instr small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.stage{max-width:560px;margin:0 auto;position:relative}
+.toast{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);background:var(--ink);color:#fff;font-weight:700;font-size:14px;padding:9px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:5}
+.toast.show{opacity:1}
+
+/* ---------- Ensembles ---------- */
+.solved{display:grid;gap:8px;margin-bottom:8px}
+.bar{border-radius:10px;padding:12px 10px;text-align:center;animation:pop .35s ease}
+.bar b{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.bar span{display:block;font-size:14px;margin-top:3px;text-transform:uppercase}
+.bar.noisebar{background:var(--noise)}
+.bar.noisebar b{color:#55594f}
+@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+.tiles{display:grid;gap:8px}
+.tile{border:0;border-radius:10px;background:var(--tile);font-weight:700;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 3px;line-height:1.1;user-select:none;transition:background .12s,transform .12s;white-space:nowrap;overflow:hidden;min-width:0;letter-spacing:.01em}
+.tile:hover{background:var(--tile-hover)}
+.tile.sel{background:var(--sel);color:#fff}
+.tile.sel:hover{background:var(--sel)}
+.tiles.c5 .tile{height:clamp(54px,15vw,74px)}
+.tiles.c3 .tile{height:clamp(70px,22vw,96px)}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.bump{animation:bump .25s}
+@keyframes bump{50%{transform:translateY(-6px)}}
+.mistakes{display:flex;justify-content:center;align-items:center;gap:8px;margin:18px 0 6px;color:var(--muted);font-size:15px}
+.mistakes i{display:inline-block;width:13px;height:13px;border-radius:50%;background:#5f655f;transition:transform .25s,opacity .25s}
+.mistakes i.gone{transform:scale(0);opacity:0}
+.actions{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.actions .pill{min-width:104px}
+
+/* ---------- Pathways ---------- */
+.themecard{max-width:360px;margin:0 auto 6px;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center;background:#fff}
+.themecard small{display:block;background:#e6f0df;font-size:11px;font-weight:800;letter-spacing:.14em;padding:6px}
+.themecard div{font:700 20px var(--serif);padding:10px}
+.current{text-align:center;font-weight:800;font-size:24px;letter-spacing:.08em;min-height:38px;margin:6px 0 4px;text-transform:uppercase}
+.current.msg{font-size:18px;letter-spacing:0}
+.current.good{color:var(--accent)}
+.board{position:relative;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cells{position:absolute;inset:0;display:grid}
+.cell{display:flex;align-items:center;justify-content:center;position:relative}
+.lt{width:74%;height:74%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(18px,5.4vw,25px);cursor:pointer;position:relative;z-index:1;transition:background .12s}
+.lt.sel{background:var(--trace)}
+.lt.theme{background:var(--theme);cursor:default}
+.lt.thru{background:var(--thru);cursor:default}
+.lt.hint{outline:2.5px dashed var(--accent);outline-offset:1px}
+.lt sup{position:absolute;top:-3px;right:-3px;font-size:10px;background:var(--accent);color:#fff;border-radius:999px;width:16px;height:16px;display:flex;align-items:center;justify-content:center}
+.pfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:380px;margin:16px auto 0}
+.hintbtn{position:relative;overflow:hidden;border-radius:999px;border:1.5px solid var(--ink);background:#fff;padding:10px 22px;font-weight:700;cursor:pointer;min-width:96px}
+.hintbtn .fill{position:absolute;inset:0;width:0;background:#cfe3c4;transition:width .3s;z-index:0}
+.hintbtn span{position:relative;z-index:1}
+.hintbtn:disabled{cursor:default;border-color:#9a9e98;color:#6f746e}
+.hintbtn.ready{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hintbtn.ready .fill{display:none}
+.found{font-size:15px;text-align:right}
+.noisenote{text-align:center;font-size:13px;color:var(--muted);margin-top:10px}
+
+/* ---------- results ---------- */
+.share{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.stat small{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.stat strong{display:block;font-size:24px;margin-top:4px}
+.stat em{font-style:normal;font-size:12px;color:var(--muted)}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;background:#fff;border-radius:12px;overflow:hidden}
+table.cmp th,table.cmp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#faf8f2}
+table.cmp tr.me td{background:#eef5e9}
+.discuss{background:#eef3e6;border-radius:12px;padding:14px 16px;margin-top:14px;line-height:1.5}
+dialog{max-width:640px;width:calc(100% - 28px);border:1px solid var(--line);border-radius:18px;padding:26px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0007}
+dialog p,dialog li{line-height:1.5}
+.close{float:right;border:0;background:none;font-size:28px;cursor:pointer;line-height:1}
+@media(max-width:620px){
+  main{padding:18px 12px 48px}
+  .choices{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .card{padding:18px}
+  .tiles{gap:6px}
+  .actions{gap:8px}
+  .actions .pill{min-width:0;padding:10px 13px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================= HOME ================= -->
+<section id="home">
+  <div class="spread" style="align-items:flex-start">
+    <div>
+      <p class="eyebrow">CORE 2500 · NATURAL × ARTIFICIAL INTELLIGENCE</p>
+      <h1>Beat the Noise</h1>
+      <p class="lede">Two word puzzles built from this course. Play each one as an always-on network, then as a rhythmic one, and compare how you did.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="steplabel">Step 1 · Pick a puzzle</p>
+    <div class="choices" id="gamePick">
+      <button class="choice" data-game="ens">
+        <span class="tag">Group it</span>
+        <b>Ensembles</b>
+        <span class="d">Find groups of words that belong together, the way an ensemble is a group of neurons that fire together.</span>
+        <span class="mini" style="grid-template-columns:repeat(4,13px)"><i style="background:var(--g0)"></i><i style="background:var(--g0)"></i><i style="background:var(--g0)"></i><i style="background:var(--g0)"></i><i></i><i style="background:var(--sel)"></i><i></i><i></i></span>
+      </button>
+      <button class="choice" data-game="path">
+        <span class="tag">Trace it</span>
+        <b>Pathways</b>
+        <span class="d">Trace hidden theme words through a letter grid, like signals moving along a neural pathway.</span>
+        <span class="mini dots" style="grid-template-columns:repeat(5,13px)"><i style="background:var(--theme)"></i><i style="background:var(--theme)"></i><i></i><i style="background:var(--thru)"></i><i style="background:var(--thru)"></i><i></i><i style="background:var(--theme)"></i><i style="background:var(--theme)"></i><i style="background:var(--thru)"></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="steplabel">Step 2 · Pick your network</p>
+    <div class="choices" id="modePick">
+      <button class="choice" data-mode="noosc">
+        <span class="tag">Always on</span>
+        <b>No oscillation</b>
+        <span class="d">Your network takes in everything, all the time — signal and noise alike.</span>
+        <span class="spec" data-spec="noosc">Pick a puzzle first.</span>
+      </button>
+      <button class="choice" data-mode="osc">
+        <span class="tag">Rhythmic</span>
+        <b>Oscillation</b>
+        <span class="d">Your network listens in rhythmic windows, so less noise gets through.</span>
+        <span class="spec" data-spec="osc">Pick a puzzle first.</span>
+      </button>
+    </div>
+    <div class="spread" style="margin-top:18px">
+      <button class="link" data-open="science">Science behind the game</button>
+      <button id="play" class="pill dark" disabled>Play</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="homeResults">
+    <h3>Your results so far</h3>
+    <div id="homeTable"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="pill" data-csv>Download data (.csv)</button>
+      <button class="link" id="clearData">Clear my results</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ENSEMBLES ================= -->
+<section id="ens" class="hidden">
+  <div class="gamebar">
+    <button class="back" data-home>‹ Menu</button>
+    <span class="title">Ensembles</span>
+    <span class="chip" id="ensChip"></span>
+  </div>
+  <p class="instr" id="ensInstr"></p>
+  <div class="stage">
+    <div class="toast" id="ensToast"></div>
+    <div class="solved" id="ensSolved"></div>
+    <div class="tiles" id="ensTiles"></div>
+    <div class="mistakes" id="ensMistakes"></div>
+    <div class="actions">
+      <button class="pill" id="ensShuffle">Shuffle</button>
+      <button class="pill" id="ensDeselect">Deselect all</button>
+      <button class="pill dark" id="ensSubmit">Submit</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PATHWAYS ================= -->
+<section id="path" class="hidden">
+  <div class="gamebar">
+    <button class="back" data-home>‹ Menu</button>
+    <span class="title">Pathways</span>
+    <span class="chip" id="pathChip"></span>
+  </div>
+  <div class="themecard"><small>THEME</small><div id="pathClue"></div></div>
+  <div class="current" id="pathCurrent"></div>
+  <div class="board" id="board"><svg id="pathSvg"></svg><div class="cells" id="cells"></div></div>
+  <p class="noisenote" id="pathNote"></p>
+  <div class="pfoot">
+    <button class="hintbtn" id="hintBtn"><div class="fill" id="hintFill"></div><span>Hint</span></button>
+    <div class="found" id="pathFound"></div>
+  </div>
+  <p class="fine" style="text-align:center;margin-top:14px">Drag across letters, or tap them one by one and tap the last letter again to submit. Words go in any direction, including diagonally.</p>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section id="results" class="hidden">
+  <div class="card">
+    <p class="eyebrow" id="resEyebrow"></p>
+    <h2 id="resTitle"></h2>
+    <div class="stats" id="resStats"></div>
+    <div class="share" id="resShare"></div>
+    <div class="row">
+      <button class="pill" id="copyShare">Copy results</button>
+      <span class="fine" id="copyMsg"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Compare the two networks</h3>
+    <p class="fine" style="margin:0">Your latest game in each condition on this device. The highlighted row is the game you just played.</p>
+    <div id="resTable"></div>
+    <div class="discuss" id="resDiscuss"></div>
+  </div>
+
+  <div class="row" style="justify-content:space-between">
+    <button class="pill dark" id="playOther"></button>
+    <div class="row">
+      <button class="pill" data-csv>Download data (.csv)</button>
+      <button class="pill" data-home>Menu</button>
+    </div>
+  </div>
+  <p style="margin-top:16px"><button class="link" data-open="science">Science behind the game</button></p>
+</section>
+</main>
+
+<!-- ================= SCIENCE ================= -->
+<dialog id="science">
+  <button class="close" data-close>×</button>
+  <h2>Science behind the game</h2>
+  <p><b>The question.</b> Can rhythmic, on-and-off processing let a network handle noisy input while doing less work? Brains seem to use rhythms this way. Cells don't listen all the time: inhibitory interneurons fire together on a beat, and the gaps between their bursts are the windows when the cells around them can fire (theta at 4–8 Hz, gamma above 30 Hz).</p>
+  <p><b>Rhythm-SNN.</b> The Rhythm-SNN reading (T06) builds this into spiking networks. A square-wave signal switches each neuron between <b>ON</b> and <b>OFF</b>. During OFF steps the neuron skips its update and holds its membrane potential. Fewer updates means less energy, and in the paper the rhythmic networks were also more robust to noisy input.</p>
+  <p><b>How the game maps onto that.</b></p>
+  <ul>
+    <li><b>No oscillation (always on):</b> the network processes every input, so noise competes with signal. In Ensembles you get a bigger board with 9 tiles that belong to no group. In Pathways some letters are part of no word, and it takes 3 non-theme words to earn a hint.</li>
+    <li><b>Oscillation (rhythmic):</b> input is let in only during ON windows, so less noise gets through. In Ensembles the board is smaller with no noise tiles and you get one extra mistake. In Pathways every letter belongs to a word, and each non-theme word earns a hint.</li>
+  </ul>
+  <p><b>Important limitation.</b> The game <i>builds in</i> the advantage it is meant to illustrate. The oscillation versions are smaller and more forgiving by design, so doing better there is not evidence that rhythms help. The game is a way to <i>feel</i> what noise and processing load do to a decision. It is not a test of the hypothesis. It also leaves out the real cost of rhythmic gating: a signal that arrives during an OFF window can be missed. The two conditions use different puzzles, so playing one doesn't give away the answers to the other. That also means the puzzles aren't matched for difficulty.</p>
+  <p><b>Questions for discussion.</b> Which hurt you more: the noise words, or the size of the board? What would an OFF window look like in this game? How would you change the rules to make the comparison fair?</p>
+  <p class="fine">Puzzle words come from CORE 2500 modules: population codes and ensembles (T01), learning and memory (T03, T08), transformers (T05), rhythms and energy (T06), and attractors (T09–T10), plus intro neuroscience.</p>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   PUZZLE CONTENT — edit words and categories here.
+   ===================================================================== */
+const ENS = {
+  noosc: {
+    size: 4, cols: 5, mistakes: 4, seed: 2500,
+    groups: [
+      { name: 'Neurotransmitters',            words: ['DOPAMINE','SEROTONIN','GLUTAMATE','GABA'] },
+      { name: 'Parts of a neuron',            words: ['AXON','SOMA','DENDRITE','NUCLEUS'] },
+      { name: 'Shapes an attractor can take', words: ['POINT','RING','LINE','CYCLE'] },
+      { name: '___ potential',                words: ['ACTION','RESTING','GRADED','FIELD'] }
+    ],
+    noise: ['CAFFEINE','MYELIN','BASIN','NOISE','TOASTER','PICNIC','VELVET','COMET','BANJO']
+  },
+  osc: {
+    size: 3, cols: 3, mistakes: 5, seed: 2501,
+    groups: [
+      { name: 'Ions behind neural signals',          words: ['SODIUM','POTASSIUM','CALCIUM'] },
+      { name: 'What attention compares (transformers)', words: ['QUERY','KEY','VALUE'] },
+      { name: 'Hippocampus jobs: memories are…',     words: ['STORED','COMPLETED','SEPARATED'] }
+    ],
+    noise: []
+  }
+};
+
+/* Pathways grids are generated offline so every theme word fits along a path
+   of touching letters; "extra" lists the real English words a player can trace
+   that are not theme words. */
+const PATH_GRIDS = {
+  "noosc": {
+    "rows": ["TAEUAL", "LDNWDV", "EIYKES", "ABOTAO", "RPHAGH", "AEMLPS", "TMAEBA", "ITASTR"],
+    "spangram": "BRAINWAVES",
+    "words": {
+      "BRAINWAVES": [[3,1],[4,0],[3,0],[2,1],[1,2],[1,3],[0,4],[1,5],[2,4],[2,5]],
+      "DELTA": [[1,1],[2,0],[1,0],[0,0],[0,1]],
+      "THETA": [[3,3],[4,2],[5,1],[6,0],[5,0]],
+      "ALPHA": [[6,2],[5,3],[5,4],[4,5],[3,4]],
+      "GAMMA": [[4,4],[4,3],[5,2],[6,1],[7,2]],
+      "BETA": [[6,4],[6,3],[7,4],[6,5]]
+    },
+    "extra": [
+      "abeam","abed","abet","abide","ablate","able","ablest","abreast","adyta","aedile","agal",
+      "agama","agape","agate","agleam","aglet","ahem","ahoy","aide","alas","alate","alba","aleph",
+      "alephs","alga","algae","alma","amah","amalgam","anew","apart","aper","apothem","area","areal",
+      "artel","atop","attar","awned","bail","bare","bash","bate","bats","beam","beamer","bear",
+      "beast","beat","bedew","belated","belt","bema","bemata","best","bide","bile","bind","bindle",
+      "bine","biota","blah","blame","blamer","blast","blastema","blather","bleat","blest","boat",
+      "bohea","boil","boiled","both","bother","brae","braid","brail","brain","brainy","brash","brat",
+      "bream","bret","dale","danio","dank","dawn","deal","dealt","dean","dear","deathbed","debar",
+      "denude","deny","deva","dewy","diaper","dine","dink","dinky","dual","dune","dunk","dyne",
+      "eagle","eaglet","ease","easel","east","edea","eland","elate","elated","elide","emit","emma",
+      "emmer","emmet","endear","ether","gala","gale","galea","game","gammer","gamp","gape","gapes",
+      "gate","gated","gather","ghat","glam","gleam","goat","goaty","goes","hake","hale","hame",
+      "hamlet","hammer","hamper","hate","hath","heal","heap","hear","heat","hemal","hematoid","heme",
+      "hemp","herb","herby","hope","hoper","hose","hosed","hoyden","idea","ideal","idle","imam",
+      "indy","inky","iota","item","kathal","keto","knead","knew","koala","kohl","koine","lade",
+      "laden","lady","lama","lame","lamp","lamper","land","lane","lank","lanky","last","late","lated",
+      "lath","lathe","lather","latter","laud","lave","lawn","lawned","lawny","leap","leaper","lear",
+      "least","lede","lemma","lemmata","lest","liar","libra","librate","libretti","lied","line",
+      "lined","link","linked","malate","male","malm","maple","mapo","mare","masa","mast","mate",
+      "mater","math","matte","matter","matti","meal","meat","mela","mesa","meta","metaphase","mite",
+      "miter","mitt","neat","oaky","oath","ogle","oiled","opera","other","pail","pain","pained",
+      "palaestra","pale","palestra","palm","palmer","pamper","pamphlet","para","param","parboil",
+      "pare","part","pash","pasha","pate","pater","path","peal","pear","peat","pelmet","pest","petit",
+      "phase","phos","phot","plat","plate","plated","platter","platy","plea","pleat","pleb","plebs",
+      "poke","poked","poky","pother","potherb","pram","prat","prate","rabid","raid","rail","rain",
+      "rainy","rami","rash","rasp","rate","ratel","real","reales","realest","realm","ream","reap",
+      "remap","remit","remittal","repot","sable","saga","sago","sake","salat","sale","samara","same",
+      "samite","sate","seal","seam","seamer","seat","sepal","seps","seta","sewed","sewn","shag",
+      "shake","shako","shaky","shat","shoat","shoe","soak","soaked","spam","spar","spat","spate",
+      "spathe","splat","splatter","stab","stable","staple","star","stash","steal","steam","steamer",
+      "steatite","stela","stelae","stem","stemma","stemmata","stemmer","step","strap","tabes","tabla",
+      "table","tables","tael","take","tala","tale","tales","tali","tamale","tamara","tame","tamer",
+      "tamp","tamper","tank","tanka","tanked","tapa","tapas","tape","taper","taps","tara","tare",
+      "tarp","tastable","taste","teak","teal","team","teamer","teammate","teapot","teapoy","tear",
+      "tease","teasel","teat","teatime","temp","temper","tempera","tempo","tepal","tera","thalami",
+      "them","theme","time","timer","titer","toby","toil","toiled","toke","tope","toper","topmast",
+      "trap","traps","trash","tyke","unideal","unwed","unyoke","unyoked","veto","wade","wave","waved",
+      "weak","weal","weald","wean","weather","weka","wend","weta","wether","yield","yoke"
+    ]
+  },
+  "osc": {
+    "rows": ["SRTLDL", "UPALFE", "MCEAIP", "CACEOH", "OPIRGR", "PHENMA"],
+    "spangram": "HIPPOCAMPUS",
+    "words": {
+      "HIPPOCAMPUS": [[5,1],[4,2],[4,1],[5,0],[4,0],[3,0],[3,1],[2,0],[1,1],[1,0],[0,0]],
+      "HOPFIELD": [[3,5],[3,4],[2,5],[1,4],[2,4],[1,5],[0,5],[0,4]],
+      "ENGRAM": [[5,2],[5,3],[4,4],[4,5],[5,5],[5,4]],
+      "RECALL": [[4,3],[3,3],[3,2],[2,3],[1,3],[0,3]],
+      "TRACE": [[0,2],[0,1],[1,2],[2,1],[2,2]]
+    },
+    "extra": [
+      "acca","accept","acre","aerie","aero","aerogram","afield","ager","agree","alar","alarum","alee",
+      "alfa","allied","altar","amnia","aper","apical","apiece","aping","argo","cacao","caeca",
+      "caecum","cain","cairn","cairngorm","calf","caliph","call","camp","campus","cape","caper",
+      "capering","carp","carpel","carpus","cart","ceil","celiac","cell","cella","cellar","celt",
+      "ceps","cere","cern","cero","cine","cipher","coheir","cohere","cope","coper","copier","coping",
+      "copper","coppering","coppice","copping","cree","creel","creep","cringe","crop","cupel","curt",
+      "curtal","cusp","deface","defacer","defacing","defier","defile","eerie","ephor","epic","epical",
+      "eric","face","facer","facia","facing","faerie","fail","fall","fiacre","field","fierce","file",
+      "fill","flap","flat","flea","fled","flee","fleer","fleering","flier","flip","germ","goal",
+      "goalie","goer","gore","gram","grin","grip","gripe","grope","heir","here","herein","hernia",
+      "hero","hiccup","hierogram","hill","hilt","hinge","hinger","hippo","hire","hoer","hope","hoped",
+      "hoper","hopi","hopper","hora","horn","icecap","ileac","lace","lacer","lacing","lapel","leaf",
+      "leafed","leal","leap","leaper","leaping","leapt","lear","leer","leporine","lied","lief","lier",
+      "life","lipogram","mace","macer","macro","mage","main","mapo","marge","mural","nice","niece",
+      "occur","ogee","ogre","open","opine","orcin","pace","pacer","pain","pair","palace","pale",
+      "pall","part","peace","peal","pear","peat","pedlar","peer","pelf","pell","pelt","pengo",
+      "percale","percept","peri","perm","phial","pica","pice","piece","piecing","pied","pier",
+      "pierce","piercing","pile","pill","pillar","pine","ping","pope","porcine","pore","poring",
+      "prat","puce","puma","race","rage","rager","rapt","real","recap","recipe","reel","rein","repp",
+      "rice","ring","ripe","ripen","roger","roil","rope","rump","rupee","space","spall","spar","spat",
+      "spear","spec","specie","spell","spelt","sprat","spruce","spur","spurt","sumac","sump","tael",
+      "tala","tale","tali","tall","tallier","tape","taps","tarp","tars","trap","traps","truce",
+      "trump"
+    ]
+  }
+};
+const PATH = {
+  noosc: Object.assign({ clue: 'On the beat', perHint: 3 }, PATH_GRIDS.noosc),
+  osc:   Object.assign({ clue: 'Thanks for the memories', perHint: 1 }, PATH_GRIDS.osc)
+};
+
+const COND = { noosc: 'No oscillation', osc: 'Oscillation' };
+const GAME = { ens: 'Ensembles', path: 'Pathways' };
+const EMOJI = ['🟧','🟩','🟦','🟪'];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function rng(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr, rand){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fmtTime(s){const m=Math.floor(s/60),r=s%60;return m+':'+String(r).padStart(2,'0')}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function showScreen(id){['home','ens','path','results'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+let toastTimer;
+function toast(el,text,ms){el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),ms||1400)}
+
+/* ---------- saved results ---------- */
+/* Results are kept on this device (localStorage). If the browser blocks
+   storage (private mode, some school setups), they live in memory for the visit. */
+const KEY='beat-the-noise-results-v1';
+let memHistory=[];
+function store(){try{return window.localStorage}catch(e){return null}}
+function loadHistory(){try{const s=store();const v=s&&JSON.parse(s.getItem(KEY));return Array.isArray(v)?v:memHistory}catch(e){return memHistory}}
+function saveRecord(rec){const h=loadHistory().slice();h.push(rec);memHistory=h;try{const s=store();if(s)s.setItem(KEY,JSON.stringify(h))}catch(e){}}
+function clearHistory(){memHistory=[];try{const s=store();if(s)s.removeItem(KEY)}catch(e){}}
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+let pickGame=null, pickMode=null;
+const SPECS={
+  ens:{noosc:'5×5 board · 4 groups of 4 · 9 noise tiles that fit no group · 4 mistakes',
+       osc:'3×3 board · 3 groups of 3 · no noise tiles · 5 mistakes'},
+  path:{noosc:'6×8 grid · some letters belong to no word · 3 non-theme words earn 1 hint',
+        osc:'6×6 grid · every letter is part of a word · each non-theme word earns 1 hint'}
+};
+function refreshHome(){
+  $$('#gamePick .choice').forEach(b=>b.classList.toggle('active',b.dataset.game===pickGame));
+  $$('#modePick .choice').forEach(b=>b.classList.toggle('active',b.dataset.mode===pickMode));
+  $$('[data-spec]').forEach(s=>s.textContent=pickGame?SPECS[pickGame][s.dataset.spec]:'Pick a puzzle first.');
+  $('#play').disabled=!(pickGame&&pickMode);
+  const h=loadHistory();
+  $('#homeResults').classList.toggle('hidden',!h.length);
+  if(h.length)$('#homeTable').innerHTML=compareTable(null);
+}
+$$('#gamePick .choice').forEach(b=>b.onclick=()=>{pickGame=b.dataset.game;refreshHome()});
+$$('#modePick .choice').forEach(b=>b.onclick=()=>{pickMode=b.dataset.mode;refreshHome()});
+$('#play').onclick=()=>start(pickGame,pickMode);
+function start(game,mode){pickGame=game;pickMode=mode;game==='ens'?startEns(mode):startPath(mode)}
+$$('[data-home]').forEach(b=>b.onclick=goHome);
+function goHome(){refreshHome();showScreen('home')}
+$$('[data-open]').forEach(b=>b.onclick=()=>$('#'+b.dataset.open).showModal());
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#clearData').onclick=()=>{if(confirm('Clear all saved results on this device?')){clearHistory();refreshHome()}};
+
+/* =====================================================================
+   ENSEMBLES
+   ===================================================================== */
+let E=null;
+function startEns(mode){
+  const P=ENS[mode];
+  const tiles=[];
+  P.groups.forEach((g,gi)=>g.words.forEach(w=>tiles.push({w,g:gi})));
+  P.noise.forEach(w=>tiles.push({w,g:-1}));
+  E={mode,P,order:shuffle(tiles,rng(P.seed)),sel:[],solved:[],revealed:[],showNoise:false,
+     mistakes:0,guessKeys:new Set(),guesses:[],t0:Date.now(),over:false};
+  $('#ensChip').textContent=COND[mode];
+  $('#ensChip').classList.toggle('osc',mode==='osc');
+  $('#ensInstr').innerHTML=mode==='noosc'
+    ? 'Create four groups of four!<small>9 tiles are noise: they belong to no group.</small>'
+    : 'Create three groups of three!<small>No noise: every tile belongs to a group.</small>';
+  $('#ensTiles').className='tiles c'+P.cols;
+  $('#ensTiles').style.gridTemplateColumns='repeat('+P.cols+',1fr)';
+  showScreen('ens');renderEns();
+}
+function groupOf(w){return E.order.find(t=>t.w===w).g}
+/* All tiles share one font size. A word too long for it at that size splits
+   onto two lines at a syllable break (SPLIT), and only that tile shrinks further. */
+const SPLIT={GLUTAMATE:5,SEROTONIN:4,DOPAMINE:4,DENDRITE:3,CAFFEINE:3,NUCLEUS:2,TOASTER:4,RESTING:4,POTASSIUM:5,COMPLETED:3,SEPARATED:3};
+function splitWord(w){const i=SPLIT[w]||Math.ceil(w.length/2);return esc(w.slice(0,i))+'-<br>'+esc(w.slice(i))}
+function fitTiles(){
+  if(!E)return;
+  const tiles=$$('#ensTiles .tile');
+  if(!tiles.length||!tiles[0].clientWidth)return;
+  const base=E.P.cols===3?19:16,floor=E.P.cols===3?14:12;
+  const shrink=(t,s)=>{t.style.fontSize=s+'px';while(t.scrollWidth>t.clientWidth&&s>6){s-=.5;t.style.fontSize=s+'px'}return s};
+  const sizes=tiles.map(t=>{t.innerHTML=esc(t.dataset.w);return shrink(t,base)});
+  const U=Math.max(floor,Math.min(...sizes));
+  tiles.forEach((t,i)=>{
+    if(sizes[i]>=U){t.style.fontSize=U+'px';return}
+    t.innerHTML=splitWord(t.dataset.w);shrink(t,U);
+  });
+}
+window.addEventListener('resize',fitTiles);
+function barHTML(gi,P){const g=P.groups[gi];return '<div class="bar" style="background:var(--g'+gi+')"><b>'+esc(g.name)+'</b><span>'+g.words.map(esc).join(', ')+'</span></div>'}
+function renderEns(){
+  const P=E.P, gone=new Set();
+  let bars='';
+  E.solved.concat(E.revealed).forEach(gi=>{bars+=barHTML(gi,P);P.groups[gi].words.forEach(w=>gone.add(w))});
+  if(E.showNoise&&P.noise.length){bars+='<div class="bar noisebar"><b>Noise: belonged to no group</b><span>'+P.noise.map(esc).join(', ')+'</span></div>';P.noise.forEach(w=>gone.add(w))}
+  $('#ensSolved').innerHTML=bars;
+  const left=E.order.filter(t=>!gone.has(t.w));
+  $('#ensTiles').innerHTML=left.map(t=>'<button class="tile'+(E.sel.includes(t.w)?' sel':'')+'" data-w="'+esc(t.w)+'">'+esc(t.w)+'</button>').join('');
+  $$('#ensTiles .tile').forEach(b=>b.onclick=()=>toggleTile(b.dataset.w));
+  fitTiles();
+  const left_m=P.mistakes-E.mistakes;
+  $('#ensMistakes').innerHTML='Mistakes remaining: '+Array.from({length:P.mistakes},(_,i)=>'<i class="'+(i<left_m?'':'gone')+'"></i>').join('');
+  $('#ensSubmit').disabled=E.over||E.sel.length!==P.size;
+  $('#ensDeselect').disabled=E.over||!E.sel.length;
+  $('#ensShuffle').disabled=E.over;
+}
+function toggleTile(w){
+  if(E.over)return;
+  const i=E.sel.indexOf(w);
+  if(i>=0)E.sel.splice(i,1);
+  else if(E.sel.length<E.P.size)E.sel.push(w);
+  renderEns();
+}
+$('#ensShuffle').onclick=()=>{
+  const gone=new Set();E.solved.concat(E.revealed).forEach(gi=>E.P.groups[gi].words.forEach(w=>gone.add(w)));
+  const keep=E.order.filter(t=>gone.has(t.w)), left=E.order.filter(t=>!gone.has(t.w));
+  E.order=keep.concat(shuffle(left,Math.random));renderEns();
+};
+$('#ensDeselect').onclick=()=>{E.sel=[];renderEns()};
+$('#ensSubmit').onclick=submitEns;
+function selectedButtons(){return $$('#ensTiles .tile.sel')}
+function submitEns(){
+  const P=E.P;
+  if(E.over||E.sel.length!==P.size)return;
+  const key=E.sel.slice().sort().join('|');
+  if(E.guessKeys.has(key)){toast($('#ensToast'),'Already guessed!');return}
+  E.guessKeys.add(key);
+  const gis=E.sel.map(groupOf);
+  E.guesses.push({words:E.sel.slice(),groups:gis});
+  selectedButtons().forEach((b,i)=>setTimeout(()=>b.classList.add('bump'),i*60));
+  const correct=gis[0]>=0&&gis.every(g=>g===gis[0]);
+  setTimeout(()=>{
+    if(correct){
+      E.solved.push(gis[0]);E.sel=[];renderEns();
+      if(E.solved.length===P.groups.length)endEns(true);
+    }else{
+      E.mistakes++;
+      const counts={};gis.forEach(g=>{if(g>=0)counts[g]=(counts[g]||0)+1});
+      const best=Math.max(0,...Object.values(counts));
+      if(best===P.size-1)toast($('#ensToast'),'One away…');
+      selectedButtons().forEach(b=>{b.classList.remove('bump');b.classList.add('shake')});
+      setTimeout(()=>{
+        renderEns();
+        if(E.mistakes>=P.mistakes)endEns(false);
+      },420);
+    }
+  },P.size*60+200);
+}
+function endEns(win){
+  E.over=true;E.sel=[];
+  const P=E.P,time=Math.round((Date.now()-E.t0)/1000);
+  const todo=P.groups.map((_,i)=>i).filter(i=>!E.solved.includes(i));
+  let delay=0;
+  if(!win){toast($('#ensToast'),'Out of mistakes',1600);delay=700}
+  todo.forEach(gi=>{delay+=650;setTimeout(()=>{E.revealed.push(gi);renderEns()},delay)});
+  if(P.noise.length){delay+=650;setTimeout(()=>{E.showNoise=true;renderEns()},delay)}
+  renderEns();
+  const correct=E.guesses.length-E.mistakes;
+  const rec={ts:new Date().toISOString(),game:'ens',mode:E.mode,outcome:win?'solved':'out of mistakes',time_s:time,
+    groups_found:E.solved.length,groups_total:P.groups.length,mistakes:E.mistakes,mistakes_allowed:P.mistakes,
+    submissions:E.guesses.length,correct_submissions:correct,
+    accuracy:E.guesses.length?Math.round(correct/E.guesses.length*100):0,
+    guesses:E.guesses.map(g=>g.words.join(' ')).join(' | ')};
+  saveRecord(rec);
+  setTimeout(()=>showResults(rec,E),delay+1300);
+}
+
+/* =====================================================================
+   PATHWAYS
+   ===================================================================== */
+let S=null;
+const board=$('#board'),cellsEl=$('#cells'),svg=$('#pathSvg');
+function startPath(mode){
+  const P=PATH[mode];
+  const R=P.rows.length,C=P.rows[0].length;
+  const owner={};
+  Object.entries(P.words).forEach(([w,cells])=>cells.forEach(([r,c])=>owner[r+','+c]=w));
+  S={mode,P,R,C,owner,found:[],path:[],dragging:false,moved:false,nontheme:new Set(),
+     hintsUsed:0,hintWord:null,hintOrder:false,events:[],t0:Date.now(),over:false,
+     extra:new Set(P.extra),msgTimer:null};
+  $('#pathChip').textContent=COND[mode];
+  $('#pathChip').classList.toggle('osc',mode==='osc');
+  $('#pathClue').textContent=P.clue;
+  $('#pathNote').textContent=mode==='noosc'
+    ? 'Not every letter is used: some are noise. 3 non-theme words earn a hint.'
+    : 'Every letter is part of a theme word. Each non-theme word earns a hint.';
+  const size=mode==='noosc'?Math.min(340,window.innerWidth-36):Math.min(370,window.innerWidth-28);
+  board.style.width=size+'px';board.style.height=(size*R/C)+'px';
+  svg.setAttribute('viewBox','0 0 '+C*100+' '+R*100);
+  cellsEl.style.gridTemplateColumns='repeat('+C+',1fr)';
+  cellsEl.style.gridTemplateRows='repeat('+R+',1fr)';
+  let html='';
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)html+='<div class="cell"><div class="lt" data-r="'+r+'" data-c="'+c+'">'+P.rows[r][c]+'</div></div>';
+  cellsEl.innerHTML=html;
+  setCurrent('',false);
+  showScreen('path');drawPath();
+}
+const total=()=>Object.keys(S.P.words).length;
+function foundType(r,c){const w=S.owner[r+','+c];if(!w||!S.found.includes(w))return null;return w===S.P.spangram?'thru':'theme'}
+function inPath(r,c){return S.path.some(p=>p[0]===r&&p[1]===c)}
+function adjacent(a,b){return Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))===1}
+function hintAvail(){return Math.floor(S.nontheme.size/S.P.perHint)-S.hintsUsed}
+function setCurrent(text,isMsg,good){
+  const el=$('#pathCurrent');el.textContent=text;el.classList.toggle('msg',!!isMsg);el.classList.toggle('good',!!good);
+}
+function flash(text,good){clearTimeout(S.msgTimer);setCurrent(text,true,good);S.msgTimer=setTimeout(()=>{if(!S.path.length)setCurrent('',false)},1500)}
+function line(cells,color,width){
+  if(cells.length<2)return '';
+  const pts=cells.map(([r,c])=>(c*100+50)+','+(r*100+50)).join(' ');
+  return '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+function drawPath(){
+  const P=S.P;let g='';
+  S.found.forEach(w=>{g+=line(P.words[w],w===P.spangram?'var(--thru)':'var(--theme)',26)});
+  g+=line(S.path,'var(--trace)',26);
+  svg.innerHTML=g;
+  const hintCells=S.hintWord&&!S.found.includes(S.hintWord)?P.words[S.hintWord]:[];
+  $$('#cells .lt').forEach(el=>{
+    const r=+el.dataset.r,c=+el.dataset.c,t=foundType(r,c);
+    el.className='lt'+(t?' '+t:'')+(!t&&inPath(r,c)?' sel':'');
+    const hi=hintCells.findIndex(([hr,hc])=>hr===r&&hc===c);
+    if(hi>=0&&!t)el.classList.add('hint');
+    el.innerHTML=P.rows[r][c]+(hi>=0&&!t&&S.hintOrder?'<sup>'+(hi+1)+'</sup>':'');
+  });
+  if(S.path.length)setCurrent(S.path.map(([r,c])=>P.rows[r][c]).join(''),false);
+  const avail=hintAvail(),prog=avail>0?1:(S.nontheme.size%P.perHint)/P.perHint;
+  $('#hintFill').style.width=(prog*100)+'%';
+  const hb=$('#hintBtn');hb.disabled=S.over||avail<=0;hb.classList.toggle('ready',avail>0&&!S.over);
+  hb.querySelector('span').textContent=avail>1?'Hint ×'+avail:'Hint';
+  $('#pathFound').innerHTML='<b>'+S.found.length+'</b> of <b>'+total()+'</b> theme words found.';
+}
+function cellFromPoint(x,y){
+  const el=document.elementFromPoint(x,y);
+  const lt=el&&el.closest?el.closest('.lt'):null;
+  if(!lt||!cellsEl.contains(lt))return null;
+  return [+lt.dataset.r,+lt.dataset.c];
+}
+board.addEventListener('pointerdown',e=>{
+  if(!S||S.over)return;
+  const cell=cellFromPoint(e.clientX,e.clientY);
+  if(!cell||foundType(...cell))return;
+  e.preventDefault();
+  const last=S.path[S.path.length-1];
+  if(last&&last[0]===cell[0]&&last[1]===cell[1]){submitPath();return}
+  if(last&&adjacent(cell,last)&&!inPath(...cell))S.path.push(cell);
+  else if(inPath(...cell))S.path=S.path.slice(0,S.path.findIndex(p=>p[0]===cell[0]&&p[1]===cell[1])+1);
+  else S.path=[cell];
+  S.dragging=true;S.moved=false;
+  try{board.setPointerCapture(e.pointerId)}catch(_){}
+  drawPath();
+});
+board.addEventListener('pointermove',e=>{
+  if(!S||!S.dragging)return;
+  const cell=cellFromPoint(e.clientX,e.clientY);
+  if(!cell||foundType(...cell))return;
+  const n=S.path.length,last=S.path[n-1],prev=S.path[n-2];
+  if(last[0]===cell[0]&&last[1]===cell[1])return;
+  if(prev&&prev[0]===cell[0]&&prev[1]===cell[1]){S.path.pop();S.moved=true;drawPath();return}
+  if(adjacent(cell,last)&&!inPath(...cell)){S.path.push(cell);S.moved=true;drawPath()}
+});
+function endDrag(){if(!S||!S.dragging)return;S.dragging=false;if(S.moved&&S.path.length>1)submitPath()}
+board.addEventListener('pointerup',endDrag);
+board.addEventListener('pointercancel',endDrag);
+function submitPath(){
+  const P=S.P,word=S.path.map(([r,c])=>P.rows[r][c]).join('');
+  S.path=[];
+  if(word.length<4){drawPath();flash('Too short');return}
+  const theme=Object.keys(P.words).find(w=>w===word);
+  if(theme&&S.found.includes(theme)){drawPath();flash('Already found');return}
+  if(theme){
+    S.found.push(theme);
+    S.events.push(theme===P.spangram?'thru':'theme');
+    if(S.hintWord===theme){S.hintWord=null;S.hintOrder=false}
+    drawPath();
+    flash(theme===P.spangram?'THROUGH-LINE!':'Theme word!',true);
+    if(S.found.length===total())finishPath();
+    return;
+  }
+  const lw=word.toLowerCase();
+  if(S.extra.has(lw)){
+    if(S.nontheme.has(lw)){drawPath();flash('Already found');return}
+    const before=hintAvail();
+    S.nontheme.add(lw);drawPath();
+    flash(hintAvail()>before?'Non-theme word: hint earned!':'Non-theme word ('+(S.nontheme.size%P.perHint)+'/'+P.perHint+' toward a hint)');
+    return;
+  }
+  drawPath();flash('Not in word list');
+}
+$('#hintBtn').onclick=()=>{
+  if(!S||S.over||hintAvail()<=0)return;
+  const P=S.P;
+  if(S.hintWord&&!S.found.includes(S.hintWord)&&!S.hintOrder){S.hintOrder=true}
+  else{
+    const unfound=Object.keys(P.words).filter(w=>!S.found.includes(w));
+    S.hintWord=unfound.find(w=>w!==P.spangram)||unfound[0];S.hintOrder=false;
+  }
+  S.hintsUsed++;S.events.push('hint');drawPath();
+  flash(S.hintOrder?'Hint: letter order shown':'Hint: letters of one theme word circled');
+};
+function finishPath(){
+  S.over=true;drawPath();
+  const time=Math.round((Date.now()-S.t0)/1000);
+  const rec={ts:new Date().toISOString(),game:'path',mode:S.mode,outcome:'all words found',time_s:time,
+    words_found:S.found.length,words_total:total(),hints_used:S.hintsUsed,nontheme_words:S.nontheme.size,
+    throughline_order:S.found.indexOf(S.P.spangram)+1,guesses:S.found.join(' | ')};
+  saveRecord(rec);
+  setTimeout(()=>showResults(rec,S),1500);
+}
+
+/* =====================================================================
+   RESULTS
+   ===================================================================== */
+function statCard(label,value,sub){return '<div class="stat"><small>'+label+'</small><strong>'+value+'</strong><em>'+(sub||'')+'</em></div>'}
+function shareText(rec,st){
+  const head='Beat the Noise · '+GAME[rec.game]+' ('+COND[rec.mode]+')';
+  if(rec.game==='ens')return head+'\n'+st.guesses.map(g=>g.groups.map(x=>x<0?'⬜':EMOJI[x]).join('')).join('\n');
+  const em=st.events.map(e=>e==='thru'?'🟡':e==='hint'?'💡':'🔵');
+  let rows=[];for(let i=0;i<em.length;i+=4)rows.push(em.slice(i,i+4).join(''));
+  return head+'\n“'+st.P.clue+'”\n'+rows.join('\n');
+}
+function summary(rec){
+  if(!rec)return {res:'—',detail:'not played yet',time:'—'};
+  if(rec.game==='ens')return {res:rec.outcome==='solved'?'Solved':'Out of mistakes',
+    detail:rec.groups_found+'/'+rec.groups_total+' groups · '+rec.mistakes+' mistake'+(rec.mistakes===1?'':'s')+' · '+rec.accuracy+'% of submissions correct',time:fmtTime(rec.time_s)};
+  return {res:'All found',detail:rec.hints_used+' hint'+(rec.hints_used===1?'':'s')+' used · '+rec.nontheme_words+' non-theme words',time:fmtTime(rec.time_s)};
+}
+function compareTable(cur){
+  const h=loadHistory(),latest={};
+  h.forEach(r=>latest[r.game+'/'+r.mode]=r);
+  let rows='';
+  ['ens','path'].forEach(g=>['noosc','osc'].forEach(m=>{
+    const r=latest[g+'/'+m],s=summary(r);
+    const me=cur&&r&&cur.ts===r.ts;
+    rows+='<tr class="'+(me?'me':'')+'"><td><b>'+GAME[g]+'</b><br>'+COND[m]+'</td><td>'+s.res+'</td><td>'+s.detail+'</td><td>'+s.time+'</td></tr>';
+  }));
+  return '<table class="cmp"><tr><th>Puzzle</th><th>Result</th><th>Details</th><th>Time</th></tr>'+rows+'</table>';
+}
+function showResults(rec,st){
+  const other=rec.mode==='noosc'?'osc':'noosc';
+  $('#resEyebrow').textContent=GAME[rec.game].toUpperCase()+' · '+COND[rec.mode].toUpperCase();
+  if(rec.game==='ens'){
+    $('#resTitle').textContent=rec.outcome==='solved'?'Solved!':'Out of mistakes';
+    $('#resStats').innerHTML=statCard('Groups found',rec.groups_found+'/'+rec.groups_total)+
+      statCard('Mistakes',rec.mistakes,'of '+rec.mistakes_allowed+' allowed')+
+      statCard('Accuracy',rec.accuracy+'%',rec.correct_submissions+' of '+rec.submissions+' submissions')+
+      statCard('Time',fmtTime(rec.time_s));
+  }else{
+    $('#resTitle').textContent='All theme words found!';
+    $('#resStats').innerHTML=statCard('Theme words',rec.words_found+'/'+rec.words_total)+
+      statCard('Hints used',rec.hints_used)+
+      statCard('Non-theme words',rec.nontheme_words,'traced along the way')+
+      statCard('Time',fmtTime(rec.time_s));
+  }
+  $('#resShare').textContent=shareText(rec,st);
+  $('#copyMsg').textContent='';
+  $('#resTable').innerHTML=compareTable(rec);
+  const h=loadHistory(),otherRec=h.filter(r=>r.game===rec.game&&r.mode===other).pop();
+  $('#resDiscuss').innerHTML=otherRec
+    ? '<b>Discuss:</b> Which condition felt harder, and why? Was it the noise, the size of the board, or how many mistakes or hints you had? Remember the rhythmic version is smaller and more forgiving <i>by design</i>, so think about what that comparison can and can\'t show.'
+    : '<b>Next:</b> play '+GAME[rec.game]+' with <b>'+COND[other]+'</b> to compare the two networks. Before you do, predict: will you make fewer mistakes, or finish faster?';
+  $('#playOther').textContent='Play '+GAME[rec.game]+': '+COND[other]+' →';
+  $('#playOther').onclick=()=>start(rec.game,other);
+  showScreen('results');
+}
+$('#copyShare').onclick=async()=>{
+  const t=$('#resShare').textContent;
+  try{await navigator.clipboard.writeText(t);$('#copyMsg').textContent='Copied!'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('#resShare'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#copyMsg').textContent='Selected: press Ctrl/⌘+C to copy'}
+};
+
+/* ---------- CSV ---------- */
+const COLS=['ts','game','mode','outcome','time_s','groups_found','groups_total','mistakes','mistakes_allowed','submissions','correct_submissions','accuracy','words_found','words_total','hints_used','nontheme_words','throughline_order','guesses'];
+function csvCell(v){if(v===undefined||v===null)return '';v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+$$('[data-csv]').forEach(b=>b.onclick=()=>{
+  const h=loadHistory();
+  const body=h.map(r=>COLS.map(k=>csvCell(k==='game'?GAME[r.game]:k==='mode'?COND[r.mode]:r[k])).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([COLS.join(',')+'\n'+body],{type:'text/csv'}));
+  a.download='beat-the-noise-results.csv';a.click();
+});
+
+refreshHome();
+})();
+</script>
+</body>
+</html>
