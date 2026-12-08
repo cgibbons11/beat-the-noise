@@ -282,7 +282,7 @@ dialog p,dialog li{line-height:1.5}
   </ul>
   <p><b>Important limitation.</b> The game <i>builds in</i> the advantage it is meant to illustrate. The oscillation versions are smaller and more forgiving by design, so doing better there is not evidence that rhythms help. The game is a way to <i>feel</i> what noise and processing load do to a decision. It is not a test of the hypothesis. It also leaves out the real cost of rhythmic gating: a signal that arrives during an OFF window can be missed. The two conditions use different puzzles, so playing one doesn't give away the answers to the other. That also means the puzzles aren't matched for difficulty.</p>
   <p><b>Questions for discussion.</b> Which hurt you more: the noise words, or the size of the board? What would an OFF window look like in this game? How would you change the rules to make the comparison fair?</p>
-  <p class="fine">Puzzle words come from CORE 2500 modules: population codes and ensembles (T01), learning and memory (T03, T08), transformers (T05), rhythms and energy (T06), and attractors (T09–T10), plus intro neuroscience.</p>
+  <p class="fine">Puzzle words come from CORE 2500 modules: population codes and ensembles (T01), artificial neurons (T02), learning (T03–T04), transformers (T05), spikes, rhythms and energy (T06), and memory (T08), plus intro neuroscience.</p>
 </dialog>
 
 <script>
@@ -296,19 +296,19 @@ const ENS = {
   noosc: {
     size: 4, cols: 5, mistakes: 4, seed: 2500,
     groups: [
-      { name: 'Neurotransmitters',            words: ['DOPAMINE','SEROTONIN','GLUTAMATE','GABA'] },
-      { name: 'Parts of a neuron',            words: ['AXON','SOMA','DENDRITE','NUCLEUS'] },
-      { name: 'Shapes an attractor can take', words: ['POINT','RING','LINE','CYCLE'] },
-      { name: '___ potential',                words: ['ACTION','RESTING','GRADED','FIELD'] }
+      { name: 'Parts of the brain',   words: ['NEURON','SYNAPSE','CORTEX','AXON'] },
+      { name: 'AI chatbots',          words: ['TRANSFORMER','TOKEN','PROMPT','CHATBOT'] },
+      { name: 'Things that repeat',   words: ['OSCILLATION','RHYTHM','CYCLE','WAVE'] },
+      { name: 'What a brain runs on', words: ['ENERGY','GLUCOSE','OXYGEN','SLEEP'] }
     ],
-    noise: ['TOKEN','ROBOT','WALRUS','NOISE','TOASTER','PICNIC','VELVET','COMET','BANJO']
+    noise: ['NOISE','WALRUS','TOASTER','VELVET','CACTUS','MITTEN','CRAYON','LADDER','ANCHOR']
   },
   osc: {
     size: 3, cols: 3, mistakes: 5, seed: 2501,
     groups: [
-      { name: 'Ions behind neural signals',          words: ['SODIUM','POTASSIUM','CALCIUM'] },
-      { name: 'What attention compares (transformers)', words: ['QUERY','KEY','VALUE'] },
-      { name: 'Hippocampus jobs: memories are…',     words: ['STORED','COMPLETED','SEPARATED'] }
+      { name: 'Changing with experience', words: ['LEARNING','PLASTICITY','BACKPROPAGATION'] },
+      { name: 'Lots of neurons together', words: ['NETWORK','ENSEMBLE','POPULATION'] },
+      { name: 'What a neuron sends',      words: ['SPIKE','IMPULSE','SIGNAL'] }
     ],
     noise: []
   }
@@ -319,91 +319,82 @@ const ENS = {
    that are not theme words. */
 const PATH_GRIDS = {
   "noosc": {
-    "rows": ["TAEUAL", "LDNWDV", "EIYKES", "ABHTAO", "RPHAGH", "AEMLPS", "TMAEBA", "IWASTR"],
-    "spangram": "BRAINWAVES",
+    "rows": ["WEGTLE", "IIAHUN", "SELRRT", "TNHRUP", "MWRYUT", "FODLON", "TPRKAE", "UNIPYR"],
+    "spangram": "NEURALNETWORK",
     "words": {
-      "BRAINWAVES": [[3,1],[4,0],[3,0],[2,1],[1,2],[1,3],[0,4],[1,5],[2,4],[2,5]],
-      "DELTA": [[1,1],[2,0],[1,0],[0,0],[0,1]],
-      "THETA": [[3,3],[4,2],[5,1],[6,0],[5,0]],
-      "ALPHA": [[6,2],[5,3],[5,4],[4,5],[3,4]],
-      "GAMMA": [[4,4],[4,3],[5,2],[6,1],[7,2]],
-      "BETA": [[6,4],[6,3],[7,4],[6,5]]
+      "NEURALNETWORK": [[1,5],[0,5],[1,4],[2,3],[1,2],[2,2],[3,1],[2,1],[3,0],[4,1],[5,1],[6,2],[6,3]],
+      "LAYER": [[5,3],[6,4],[7,4],[6,5],[7,5]],
+      "WEIGHT": [[0,0],[0,1],[1,1],[0,2],[1,3],[0,3]],
+      "INPUT": [[7,2],[7,1],[6,1],[7,0],[6,0]],
+      "OUTPUT": [[5,4],[4,4],[4,5],[3,5],[3,4],[2,5]]
     },
     "extra": [
-      "abeam","abed","abet","abide","ablate","able","ablest","abreast","adyta","aedile","agal",
-      "agama","agape","agate","agleam","aglet","ahem","aide","alas","alate","alba","aleph","alephs",
-      "alga","algae","alma","amah","amalgam","anew","ankh","apart","apathy","aper","aphid","aphtha",
-      "area","areal","artel","awned","bail","bare","bash","bate","bats","beam","beamer","bear",
-      "beast","bedew","belated","belt","bema","bemata","best","bide","bile","bind","bindle","bine",
-      "blah","blame","blamer","blast","blastema","blather","blest","brae","braid","brail","brain",
-      "brainy","brash","brat","bream","bret","dale","dank","dawn","deal","dealt","dean","dear",
-      "deathbed","debar","denude","deny","deva","dewy","diaper","dine","dink","dinky","dual","dune",
-      "dunk","dyne","eagle","eaglet","ease","easel","east","edea","eland","elate","elated","elide",
-      "emit","emma","emmer","emmet","endear","ether","ethyne","gala","gale","galea","game","gammer",
-      "gamp","gape","gapes","gate","gated","gather","ghat","glam","gleam","goat","goaty","goes",
-      "hake","hale","hame","hamlet","hammer","hamper","hate","hath","heal","heap","hear","heat",
-      "hemal","heme","hemp","herb","herby","hide","hilt","hind","hose","hosed","idea","ideal","idle",
-      "imam","indy","inky","item","kathal","khat","knead","knew","lade","laden","lady","lama","lame",
-      "lamp","lamper","land","lane","lank","lanky","last","late","lated","lath","lathe","lather",
-      "laud","lave","lawn","lawned","lawny","leap","leaper","lear","least","lede","lemma","lest",
-      "liar","libra","librate","lied","line","lined","link","linked","malate","male","malm","maple",
-      "mare","masa","mast","mate","mater","math","meal","meat","mela","mesa","meta","metaphase",
-      "mite","miter","neat","oaky","oath","ogle","pail","pain","pained","palaestra","pale","palestra",
-      "palm","palmer","pamper","pamphlet","para","param","pare","part","pash","pasha","pate","pater",
-      "path","peal","pear","peat","pelmet","pest","phase","phos","plat","plate","plated","platy",
-      "plea","pleb","plebs","pram","prat","prate","rabid","raid","rail","rain","rainy","rami","rash",
-      "rasp","rate","ratel","real","reales","realest","realm","ream","reap","remap","remit","sable",
-      "saga","sago","sake","salat","sale","samara","same","samite","sate","seal","seam","seamer",
-      "seat","sepal","seps","seta","sewed","sewn","shag","shake","shaky","shat","shoat","shoe","soak",
-      "soaked","spam","spar","spat","spate","spathe","splat","stab","stable","staple","star","stash",
-      "steal","steam","steamer","stela","stelae","stem","stemma","stemmer","step","strap","tabes",
-      "tabla","table","tables","take","tala","tale","tales","tali","tamale","tame","tamer","tamp",
-      "tamper","tank","tanka","tanked","tapa","tapas","tape","taper","taps","tara","tare","tarp",
-      "teak","teal","team","teamer","teammate","tear","tease","teasel","temp","temper","tempera",
-      "tepal","tera","thalami","them","theme","thin","thine","think","time","timer","trap","traps",
-      "trash","twas","tyke","unideal","unwed","wade","wale","wast","waste","wave","waved","weak",
-      "weal","weald","wean","weather","weka","wend","weta","wether","yield"
+      "aegis","aeon","aery","agile","agist","akin","alien","alight","aloe","alone","arles","dory",
+      "down","dowry","drip","drop","drown","earl","eight","enlist","ensilage","ford","forint","fork",
+      "gale","gear","ghat","gist","hail","hale","harry","heal","hear","heat","heath","heigh","height",
+      "henry","hunt","hurl","hurry","hurt","hydro","into","kola","laky","lane","larrup","lath","lear",
+      "lens","lent","lest","liar","lien","light","list","listen","loan","loaner","lone","lout","luna",
+      "lunar","lunary","lune","morn","mown","napkin","nary","neap","near","neat","neath","neigh",
+      "nest","network","neural","nurtural","oaky","okapi","oner","pane","pant","pare","paren",
+      "parent","payer","pika","pint","pinto","pipal","pork","porky","print","prod","prof","prop",
+      "prow","prune","punt","purl","purr","purulent","pyre","rage","rail","raise","rant","real",
+      "reap","renal","rent","rhea","rowdy","rule","rune","runt","rural","ruralist","ruth","seal",
+      "sear","seat","sent","sigh","sight","silage","silent","steal","stela","stelae","stelar","tael",
+      "tahr","tail","tale","talent","tales","tali","tarry","teal","tear","teat","tokay","told",
+      "tonal","tone","toner","topi","torn","tory","tour","town","true","truth","tule","tuna","tune",
+      "tuner","turn","tutu","unary","unrip","unto","untold","updo","uptown","upturn","weal","wear",
+      "weigh","wheal","wheat","when","whet","wight","wile","wise","wisen","wisent","wist","word",
+      "wordy","work","workout","world","worn","worry","year","yolk","yolky","your","yurt"
     ]
   },
   "osc": {
-    "rows": ["SRTLDL", "UPALFE", "MCEAIP", "CACEOH", "OPIRGR", "PHENMA"],
+    "rows": ["LERMOR", "CLPAET", "AUERCS", "OSMBPO", "FREMEP", "TEGRHI"],
     "spangram": "HIPPOCAMPUS",
     "words": {
-      "HIPPOCAMPUS": [[5,1],[4,2],[4,1],[5,0],[4,0],[3,0],[3,1],[2,0],[1,1],[1,0],[0,0]],
-      "HOPFIELD": [[3,5],[3,4],[2,5],[1,4],[2,4],[1,5],[0,5],[0,4]],
-      "ENGRAM": [[5,2],[5,3],[4,4],[4,5],[5,5],[5,4]],
-      "RECALL": [[4,3],[3,3],[3,2],[2,3],[1,3],[0,3]],
-      "TRACE": [[0,2],[0,1],[1,2],[2,1],[2,2]]
+      "HIPPOCAMPUS": [[5,4],[5,5],[4,5],[3,4],[3,5],[2,4],[1,3],[0,3],[1,2],[2,1],[3,1]],
+      "REMEMBER": [[2,3],[2,2],[3,2],[4,2],[4,3],[3,3],[4,4],[5,3]],
+      "RECALL": [[0,2],[0,1],[1,0],[2,0],[1,1],[0,0]],
+      "FORGET": [[4,0],[3,0],[4,1],[5,2],[5,1],[5,0]],
+      "STORE": [[2,5],[1,5],[0,4],[0,5],[1,4]]
     },
     "extra": [
-      "acca","accept","acre","aerie","aero","aerogram","afield","ager","agree","alar","alarum","alee",
-      "alfa","allied","altar","amnia","aper","apical","apiece","aping","argo","cacao","caeca",
-      "caecum","cain","cairn","cairngorm","calf","caliph","call","camp","campus","cape","caper",
-      "capering","carp","carpel","carpus","cart","ceil","celiac","cell","cella","cellar","celt",
-      "ceps","cere","cern","cero","cine","cipher","coheir","cohere","cope","coper","copier","coping",
-      "copper","coppering","coppice","copping","cree","creel","creep","cringe","crop","cupel","curt",
-      "curtal","cusp","deface","defacer","defacing","defier","defile","eerie","ephor","epic","epical",
-      "eric","face","facer","facia","facing","faerie","fail","fall","fiacre","field","fierce","file",
-      "fill","flap","flat","flea","fled","flee","fleer","fleering","flier","flip","germ","goal",
-      "goalie","goer","gore","gram","grin","grip","gripe","grope","heir","here","herein","hernia",
-      "hero","hiccup","hierogram","hill","hilt","hinge","hinger","hippo","hire","hoer","hope","hoped",
-      "hoper","hopi","hopper","hora","horn","icecap","ileac","lace","lacer","lacing","lapel","leaf",
-      "leafed","leal","leap","leaper","leaping","leapt","lear","leer","leporine","lied","lief","lier",
-      "life","lipogram","mace","macer","macro","mage","main","mapo","marge","mural","nice","niece",
-      "occur","ogee","ogre","open","opine","orcin","pace","pacer","pain","pair","palace","pale",
-      "pall","part","peace","peal","pear","peat","pedlar","peer","pelf","pell","pelt","pengo",
-      "percale","percept","peri","perm","phial","pica","pice","piece","piecing","pied","pier",
-      "pierce","piercing","pile","pill","pillar","pine","ping","pope","porcine","pore","poring",
-      "prat","puce","puma","race","rage","rager","rapt","real","recap","recipe","reel","rein","repp",
-      "rice","ring","ripe","ripen","roger","roil","rope","rump","rupee","space","spall","spar","spat",
-      "spear","spec","specie","spell","spelt","sprat","spruce","spur","spurt","sumac","sump","tael",
-      "tala","tale","tali","tall","tallier","tape","taps","tarp","tars","trap","traps","truce",
-      "trump"
+      "acerb","acre","actor","aero","alerce","alum","amor","ampere","ample","ampul","aper","arles",
+      "armer","armor","armorer","arms","beam","beamer","bear","bearer","beef","beer","beet","beget",
+      "bell","belle","bemuse","bereft","beret","berg","berm","besmear","brace","bracer","bracero",
+      "braces","bract","brae","bream","bret","call","caller","came","cameo","camp","camper","campus",
+      "cape","caper","caperer","capes","care","carer","caret","carl","carp","carpel","carper",
+      "carpus","case","caul","cause","causer","cell","cella","cere","cermet","cero","clause","clear",
+      "clearer","clem","clue","cope","coper","copier","copper","copra","copse","coset","cost",
+      "coster","cram","cramp","cramper","crape","cream","creamer","crepe","crest","cull","culler",
+      "culpa","cumber","cumberer","cupel","earl","egret","ember","embrace","embracer","emerge",
+      "emmer","emplace","epos","erect","erector","eros","escape","escaper","escarp","foal","fore",
+      "forebear","forge","forger","form","former","formula","fort","forte","foul","fouler","free",
+      "freer","fret","geese","gemmule","germ","grebe","greet","group","grouper","grouse","grouser",
+      "heme","hemmer","hemp","here","hippo","lace","lacer","laser","leap","leaper","lear","leper",
+      "lumber","lumberer","mace","macer","maestro","maple","mare","marl","meet","mela","mell",
+      "member","mercer","mere","merge","merger","mesa","mesocarp","meuse","more","mores","mort",
+      "mote","mule","mull","muller","muse","muser","ofter","pace","pacer","pact","pare","parer",
+      "parle","peace","pear","pearl","pell","perm","peso","pier","place","placer","plasm","plea",
+      "plebe","plum","plumb","plumber","plume","plus","poem","pope","pose","poser","post","poster",
+      "praetor","pram","prep","prepare","presto","presume","presumer","puce","pule","pull","puller",
+      "race","racer","ramp","rare","react","reactor","ream","reamer","reap","reaper","rear","rearm",
+      "rebel","rebeller","recap","recluse","rect","recto","rector","recuse","reef","reft","regret",
+      "regroup","relume","remap","remerge","repel","replace","replacer","repose","reposer","repost",
+      "repp","reps","resale","resell","reseller","resort","rest","resume","resumer","reuse","roam",
+      "roamer","roar","romp","romper","rose","roselle","rote","rouse","rouser","sale","sauce",
+      "saucer","scam","scamp","scamper","scape","scapula","scar","scare","scarer","scarp","scope",
+      "scram","scrap","scrape","scraper","scream","screamer","seam","seamer","sear","sect","sector",
+      "seer","sell","seller","sera","serape","sere","serf","serge","serger","smear","smearer","smell",
+      "smeller","soft","sore","sort","soul","soup","steam","stem","stere","stoa","stoma","stomp",
+      "stomper","stream","suer","summer","super","superb","superpose","supreme","team","tear","teem",
+      "teems","temp","temper","tempera","temple","tera","term","termer","terse","toecap","tome",
+      "tore","tree","tromp","troupe","trouper","trouser","ulcer","umbel","umber","umbra","umbrae",
+      "uprear","user"
     ]
   }
 };
 const PATH = {
-  noosc: Object.assign({ clue: 'On the beat', perHint: 3 }, PATH_GRIDS.noosc),
+  noosc: Object.assign({ clue: 'Built like a brain', perHint: 3 }, PATH_GRIDS.noosc),
   osc:   Object.assign({ clue: 'Thanks for the memories', perHint: 1 }, PATH_GRIDS.osc)
 };
 
@@ -483,8 +474,9 @@ function startEns(mode){
 }
 function groupOf(w){return E.order.find(t=>t.w===w).g}
 /* All tiles share one font size. A word too long for it at that size splits
-   onto two lines at a syllable break (SPLIT), and only that tile shrinks further. */
-const SPLIT={GLUTAMATE:5,SEROTONIN:4,DOPAMINE:4,DENDRITE:3,NUCLEUS:2,TOASTER:4,RESTING:4,POTASSIUM:5,COMPLETED:3,SEPARATED:3};
+   onto two lines at a syllable break (SPLIT), and only that tile shrinks further.
+   A word with no good break (SPLIT value 0) stays on one line and shrinks instead. */
+const SPLIT={TRANSFORMER:5,OSCILLATION:5,SYNAPSE:3,CHATBOT:4,GLUCOSE:3,ENERGY:4,TOASTER:4,CRAYON:4,ANCHOR:2,PROMPT:0,RHYTHM:0,BACKPROPAGATION:8,PLASTICITY:7,POPULATION:4};
 function splitWord(w){const i=SPLIT[w]||Math.ceil(w.length/2);return esc(w.slice(0,i))+'-<br>'+esc(w.slice(i))}
 function fitTiles(){
   if(!E)return;
@@ -496,6 +488,7 @@ function fitTiles(){
   const U=Math.max(floor,Math.min(...sizes));
   tiles.forEach((t,i)=>{
     if(sizes[i]>=U){t.style.fontSize=U+'px';return}
+    if(SPLIT[t.dataset.w]===0)return;   // 0 = no good break: the word shrinks instead
     t.innerHTML=splitWord(t.dataset.w);shrink(t,U);
   });
 }
