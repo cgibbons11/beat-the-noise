@@ -9,9 +9,11 @@ of the grid. In the oscillation puzzle ('fill') every cell belongs to a word;
 otherwise the leftover cells get random noise letters. Out of many random
 layouts, the script keeps the one where theme words can be spelled along the
 fewest extra paths (the game accepts any path that spells a theme word).
-Then any noise letters that spell a word on the puzzle's 'avoid' list (words a
-player would expect to be theme words, such as BEAT under the clue "On the
-beat") are redrawn until none of those words can be traced.
+Words on the puzzle's 'avoid' list are ones a player would expect to be theme
+words (such as MEMORY under "Thanks for the memories"). Layouts where one of
+them runs only through theme letters are skipped; in the others, noise letters
+that spell one are redrawn until none of those words can be traced. Layouts are
+scored after that redraw.
 
 'extra' lists every word in /usr/share/dict/web2 (4+ letters) that a player
 could trace; the game counts these as non-theme words. For the published game
@@ -23,18 +25,23 @@ import json, random, sys
 
 PUZZLES = {
     "noosc": dict(rows=8, cols=6, fill=False, seed=11,
-                  spangram="BRAINWAVES",
-                  words=["DELTA", "THETA", "ALPHA", "GAMMA", "BETA"],
-                  # rhythm, music and wave words, and the Greek letters that aren't
-                  # brain waves (PHASE can't be avoided: it runs through theme letters)
-                  avoid=["BEAT", "BEATS", "TEMPO", "PULSE", "RHYTHM", "CYCLE", "HERTZ",
-                         "DRUM", "DRUMS", "DANCE", "SAMBA", "TANGO", "WALTZ", "MUSIC", "SONG",
-                         "BAND", "BANDS", "PEAK", "PEAKS", "CREST", "TROUGH",
-                         "IOTA", "ZETA", "KAPPA", "SIGMA", "OMEGA", "LAMBDA",
-                         "EPSILON", "UPSILON", "OMICRON"]),
-    "osc": dict(rows=6, cols=6, fill=True, seed=7,
+                  spangram="NEURALNETWORK",
+                  words=["LAYER", "WEIGHT", "INPUT", "OUTPUT"],
+                  # other neural-network and brain words a player would expect to count
+                  avoid=["NEURON", "NEURONS", "NODE", "NODES", "BIAS", "UNIT", "UNITS",
+                         "LINK", "LINKS", "WIRE", "WIRED", "WIRES", "LAYERS", "WEIGHTS",
+                         "INPUTS", "OUTPUTS", "NETWORKS", "DATA", "LEARN", "TRAIN", "BRAIN",
+                         "BRAINS", "AXON", "MODEL", "SPIKE", "CODE", "LOOP", "TOKEN", "GRAPH",
+                         "MIND", "ERROR", "KERNEL", "PINEAL", "RETINA"]),
+    # 'tries' caps the layouts searched (each full-grid layout takes a few seconds)
+    "osc": dict(rows=6, cols=6, fill=True, seed=4, tries=30,
                 spangram="HIPPOCAMPUS",
-                words=["HOPFIELD", "ENGRAM", "RECALL", "TRACE"]),
+                words=["REMEMBER", "RECALL", "FORGET", "STORE"],
+                # other memory words; every cell is a theme letter here, so layouts
+                # where any of these can be traced are skipped
+                avoid=["MEMORY", "LEARN", "TRACE", "TRACES", "SAVE", "SAVED", "KEEP",
+                       "STORED", "STORES", "RECALLS", "FORGETS", "FORGOT", "REMEMBERS",
+                       "MIND", "BRAIN", "LOSE", "LOST", "RETAIN", "RECORD", "CORTEX"]),
 }
 DIRS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 
@@ -189,8 +196,9 @@ def traceable(letters, R, C, trie, maxlen=11):
 NOISE_POOL = "EEEAAIIOOUNNRRSSTTLLDDCCMMPPBGHKFWY"
 
 
-def clear_avoided(key, p, letters, noise_cells, R, C):
-    """Redraw noise letters until no word on the puzzle's avoid list can be traced."""
+def clear_avoided(p, letters, noise_cells, R, C):
+    """Redraw noise letters until no word on the puzzle's avoid list can be traced.
+    Returns False if that can't be done (some avoid word runs only through theme letters)."""
     fix = random.Random(p["seed"])
     noise = set(noise_cells)
     for _ in range(500):
@@ -199,14 +207,14 @@ def clear_avoided(key, p, letters, noise_cells, R, C):
             for path in all_paths(w, letters, R, C, limit=50):
                 cells = [c for c in path if c in noise]
                 if not cells:
-                    raise SystemExit(f"{key}: {w} runs only through theme letters")
+                    return False
                 for c in cells:
                     hits[c] = hits.get(c, 0) + 1
         if not hits:
-            return
+            return True
         cell = max(sorted(hits), key=hits.get)   # the noise cell on the most of their paths
         letters[cell] = fix.choice([ch for ch in NOISE_POOL if ch != letters[cell]])
-    raise SystemExit(f"{key}: could not clear the avoid list")
+    return False
 
 
 def main():
@@ -219,20 +227,22 @@ def main():
         R, C = p["rows"], p["cols"]
         theme = [p["spangram"]] + p["words"]
         best = None
-        for attempt in range(1500):
+        for attempt in range(p.get("tries", 1500)):
             g_, p_ = place(p, rng)
             L = dict(g_)
             nc = [(r, c) for r in range(R) for c in range(C) if (r, c) not in L]
             for cell in nc:
                 L[cell] = rng.choice(NOISE_POOL)
+            if not clear_avoided(p, L, nc, R, C):
+                continue
             score = sum(len(all_paths(w, L, R, C)) - 1 for w in theme)
             if best is None or score < best[0]:
                 best = (score, g_, p_, L, nc)
             if score == 0:
                 break
+        if best is None:
+            raise SystemExit(f"{key}: every layout traces a word on the avoid list")
         score, grid, paths, letters, noise_cells = best
-        clear_avoided(key, p, letters, noise_cells, R, C)
-        score = sum(len(all_paths(w, letters, R, C)) - 1 for w in theme)
         print(key, "duplicate paths:", score)
         extra = sorted(traceable(letters, R, C, trie) - {w.lower() for w in theme})
         rows = ["".join(letters[(r, c)] for c in range(C)) for r in range(R)]
