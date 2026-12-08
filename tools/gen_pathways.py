@@ -9,6 +9,9 @@ of the grid. In the oscillation puzzle ('fill') every cell belongs to a word;
 otherwise the leftover cells get random noise letters. Out of many random
 layouts, the script keeps the one where theme words can be spelled along the
 fewest extra paths (the game accepts any path that spells a theme word).
+Then any noise letters that spell a word on the puzzle's 'avoid' list (words a
+player would expect to be theme words, such as BEAT under the clue "On the
+beat") are redrawn until none of those words can be traced.
 
 'extra' lists every word in /usr/share/dict/web2 (4+ letters) that a player
 could trace; the game counts these as non-theme words. For the published game
@@ -21,7 +24,14 @@ import json, random, sys
 PUZZLES = {
     "noosc": dict(rows=8, cols=6, fill=False, seed=11,
                   spangram="BRAINWAVES",
-                  words=["DELTA", "THETA", "ALPHA", "GAMMA", "BETA"]),
+                  words=["DELTA", "THETA", "ALPHA", "GAMMA", "BETA"],
+                  # rhythm, music and wave words, and the Greek letters that aren't
+                  # brain waves (PHASE can't be avoided: it runs through theme letters)
+                  avoid=["BEAT", "BEATS", "TEMPO", "PULSE", "RHYTHM", "CYCLE", "HERTZ",
+                         "DRUM", "DRUMS", "DANCE", "SAMBA", "TANGO", "WALTZ", "MUSIC", "SONG",
+                         "BAND", "BANDS", "PEAK", "PEAKS", "CREST", "TROUGH",
+                         "IOTA", "ZETA", "KAPPA", "SIGMA", "OMEGA", "LAMBDA",
+                         "EPSILON", "UPSILON", "OMICRON"]),
     "osc": dict(rows=6, cols=6, fill=True, seed=7,
                 spangram="HIPPOCAMPUS",
                 words=["HOPFIELD", "ENGRAM", "RECALL", "TRACE"]),
@@ -179,6 +189,26 @@ def traceable(letters, R, C, trie, maxlen=11):
 NOISE_POOL = "EEEAAIIOOUNNRRSSTTLLDDCCMMPPBGHKFWY"
 
 
+def clear_avoided(key, p, letters, noise_cells, R, C):
+    """Redraw noise letters until no word on the puzzle's avoid list can be traced."""
+    fix = random.Random(p["seed"])
+    noise = set(noise_cells)
+    for _ in range(500):
+        hits = {}
+        for w in p.get("avoid", []):
+            for path in all_paths(w, letters, R, C, limit=50):
+                cells = [c for c in path if c in noise]
+                if not cells:
+                    raise SystemExit(f"{key}: {w} runs only through theme letters")
+                for c in cells:
+                    hits[c] = hits.get(c, 0) + 1
+        if not hits:
+            return
+        cell = max(sorted(hits), key=hits.get)   # the noise cell on the most of their paths
+        letters[cell] = fix.choice([ch for ch in NOISE_POOL if ch != letters[cell]])
+    raise SystemExit(f"{key}: could not clear the avoid list")
+
+
 def main():
     words = [w.strip() for w in open("/usr/share/dict/web2")]
     words = [w for w in words if w.isalpha() and w.islower() and 4 <= len(w) <= 11]
@@ -201,6 +231,8 @@ def main():
             if score == 0:
                 break
         score, grid, paths, letters, noise_cells = best
+        clear_avoided(key, p, letters, noise_cells, R, C)
+        score = sum(len(all_paths(w, letters, R, C)) - 1 for w in theme)
         print(key, "duplicate paths:", score)
         extra = sorted(traceable(letters, R, C, trie) - {w.lower() for w in theme})
         rows = ["".join(letters[(r, c)] for c in range(C)) for r in range(R)]
