@@ -301,7 +301,7 @@ const ENS = {
       { name: 'Shapes an attractor can take', words: ['POINT','RING','LINE','CYCLE'] },
       { name: '___ potential',                words: ['ACTION','RESTING','GRADED','FIELD'] }
     ],
-    noise: ['CAFFEINE','MYELIN','BASIN','NOISE','TOASTER','PICNIC','VELVET','COMET','BANJO']
+    noise: ['TOKEN','ROBOT','WALRUS','NOISE','TOASTER','PICNIC','VELVET','COMET','BANJO']
   },
   osc: {
     size: 3, cols: 3, mistakes: 5, seed: 2501,
@@ -319,7 +319,7 @@ const ENS = {
    that are not theme words. */
 const PATH_GRIDS = {
   "noosc": {
-    "rows": ["TAEUAL", "LDNWDV", "EIYKES", "ABOTAO", "RPHAGH", "AEMLPS", "TMAEBA", "ITASTR"],
+    "rows": ["TAEUAL", "LDNWDV", "EIYKES", "ABHTAO", "RPHAGH", "AEMLPS", "TMAEBA", "IWASTR"],
     "spangram": "BRAINWAVES",
     "words": {
       "BRAINWAVES": [[3,1],[4,0],[3,0],[2,1],[1,2],[1,3],[0,4],[1,5],[2,4],[2,5]],
@@ -331,43 +331,38 @@ const PATH_GRIDS = {
     },
     "extra": [
       "abeam","abed","abet","abide","ablate","able","ablest","abreast","adyta","aedile","agal",
-      "agama","agape","agate","agleam","aglet","ahem","ahoy","aide","alas","alate","alba","aleph",
-      "alephs","alga","algae","alma","amah","amalgam","anew","apart","aper","apothem","area","areal",
-      "artel","atop","attar","awned","bail","bare","bash","bate","bats","beam","beamer","bear",
-      "beast","beat","bedew","belated","belt","bema","bemata","best","bide","bile","bind","bindle",
-      "bine","biota","blah","blame","blamer","blast","blastema","blather","bleat","blest","boat",
-      "bohea","boil","boiled","both","bother","brae","braid","brail","brain","brainy","brash","brat",
-      "bream","bret","dale","danio","dank","dawn","deal","dealt","dean","dear","deathbed","debar",
-      "denude","deny","deva","dewy","diaper","dine","dink","dinky","dual","dune","dunk","dyne",
-      "eagle","eaglet","ease","easel","east","edea","eland","elate","elated","elide","emit","emma",
-      "emmer","emmet","endear","ether","gala","gale","galea","game","gammer","gamp","gape","gapes",
-      "gate","gated","gather","ghat","glam","gleam","goat","goaty","goes","hake","hale","hame",
-      "hamlet","hammer","hamper","hate","hath","heal","heap","hear","heat","hemal","hematoid","heme",
-      "hemp","herb","herby","hope","hoper","hose","hosed","hoyden","idea","ideal","idle","imam",
-      "indy","inky","iota","item","kathal","keto","knead","knew","koala","kohl","koine","lade",
-      "laden","lady","lama","lame","lamp","lamper","land","lane","lank","lanky","last","late","lated",
-      "lath","lathe","lather","latter","laud","lave","lawn","lawned","lawny","leap","leaper","lear",
-      "least","lede","lemma","lemmata","lest","liar","libra","librate","libretti","lied","line",
-      "lined","link","linked","malate","male","malm","maple","mapo","mare","masa","mast","mate",
-      "mater","math","matte","matter","matti","meal","meat","mela","mesa","meta","metaphase","mite",
-      "miter","mitt","neat","oaky","oath","ogle","oiled","opera","other","pail","pain","pained",
-      "palaestra","pale","palestra","palm","palmer","pamper","pamphlet","para","param","parboil",
-      "pare","part","pash","pasha","pate","pater","path","peal","pear","peat","pelmet","pest","petit",
-      "phase","phos","phot","plat","plate","plated","platter","platy","plea","pleat","pleb","plebs",
-      "poke","poked","poky","pother","potherb","pram","prat","prate","rabid","raid","rail","rain",
-      "rainy","rami","rash","rasp","rate","ratel","real","reales","realest","realm","ream","reap",
-      "remap","remit","remittal","repot","sable","saga","sago","sake","salat","sale","samara","same",
-      "samite","sate","seal","seam","seamer","seat","sepal","seps","seta","sewed","sewn","shag",
-      "shake","shako","shaky","shat","shoat","shoe","soak","soaked","spam","spar","spat","spate",
-      "spathe","splat","splatter","stab","stable","staple","star","stash","steal","steam","steamer",
-      "steatite","stela","stelae","stem","stemma","stemmata","stemmer","step","strap","tabes","tabla",
-      "table","tables","tael","take","tala","tale","tales","tali","tamale","tamara","tame","tamer",
-      "tamp","tamper","tank","tanka","tanked","tapa","tapas","tape","taper","taps","tara","tare",
-      "tarp","tastable","taste","teak","teal","team","teamer","teammate","teapot","teapoy","tear",
-      "tease","teasel","teat","teatime","temp","temper","tempera","tempo","tepal","tera","thalami",
-      "them","theme","time","timer","titer","toby","toil","toiled","toke","tope","toper","topmast",
-      "trap","traps","trash","tyke","unideal","unwed","unyoke","unyoked","veto","wade","wave","waved",
-      "weak","weal","weald","wean","weather","weka","wend","weta","wether","yield","yoke"
+      "agama","agape","agate","agleam","aglet","ahem","aide","alas","alate","alba","aleph","alephs",
+      "alga","algae","alma","amah","amalgam","anew","ankh","apart","apathy","aper","aphid","aphtha",
+      "area","areal","artel","awned","bail","bare","bash","bate","bats","beam","beamer","bear",
+      "beast","bedew","belated","belt","bema","bemata","best","bide","bile","bind","bindle","bine",
+      "blah","blame","blamer","blast","blastema","blather","blest","brae","braid","brail","brain",
+      "brainy","brash","brat","bream","bret","dale","dank","dawn","deal","dealt","dean","dear",
+      "deathbed","debar","denude","deny","deva","dewy","diaper","dine","dink","dinky","dual","dune",
+      "dunk","dyne","eagle","eaglet","ease","easel","east","edea","eland","elate","elated","elide",
+      "emit","emma","emmer","emmet","endear","ether","ethyne","gala","gale","galea","game","gammer",
+      "gamp","gape","gapes","gate","gated","gather","ghat","glam","gleam","goat","goaty","goes",
+      "hake","hale","hame","hamlet","hammer","hamper","hate","hath","heal","heap","hear","heat",
+      "hemal","heme","hemp","herb","herby","hide","hilt","hind","hose","hosed","idea","ideal","idle",
+      "imam","indy","inky","item","kathal","khat","knead","knew","lade","laden","lady","lama","lame",
+      "lamp","lamper","land","lane","lank","lanky","last","late","lated","lath","lathe","lather",
+      "laud","lave","lawn","lawned","lawny","leap","leaper","lear","least","lede","lemma","lest",
+      "liar","libra","librate","lied","line","lined","link","linked","malate","male","malm","maple",
+      "mare","masa","mast","mate","mater","math","meal","meat","mela","mesa","meta","metaphase",
+      "mite","miter","neat","oaky","oath","ogle","pail","pain","pained","palaestra","pale","palestra",
+      "palm","palmer","pamper","pamphlet","para","param","pare","part","pash","pasha","pate","pater",
+      "path","peal","pear","peat","pelmet","pest","phase","phos","plat","plate","plated","platy",
+      "plea","pleb","plebs","pram","prat","prate","rabid","raid","rail","rain","rainy","rami","rash",
+      "rasp","rate","ratel","real","reales","realest","realm","ream","reap","remap","remit","sable",
+      "saga","sago","sake","salat","sale","samara","same","samite","sate","seal","seam","seamer",
+      "seat","sepal","seps","seta","sewed","sewn","shag","shake","shaky","shat","shoat","shoe","soak",
+      "soaked","spam","spar","spat","spate","spathe","splat","stab","stable","staple","star","stash",
+      "steal","steam","steamer","stela","stelae","stem","stemma","stemmer","step","strap","tabes",
+      "tabla","table","tables","take","tala","tale","tales","tali","tamale","tame","tamer","tamp",
+      "tamper","tank","tanka","tanked","tapa","tapas","tape","taper","taps","tara","tare","tarp",
+      "teak","teal","team","teamer","teammate","tear","tease","teasel","temp","temper","tempera",
+      "tepal","tera","thalami","them","theme","thin","thine","think","time","timer","trap","traps",
+      "trash","twas","tyke","unideal","unwed","wade","wale","wast","waste","wave","waved","weak",
+      "weal","weald","wean","weather","weka","wend","weta","wether","yield"
     ]
   },
   "osc": {
@@ -489,7 +484,7 @@ function startEns(mode){
 function groupOf(w){return E.order.find(t=>t.w===w).g}
 /* All tiles share one font size. A word too long for it at that size splits
    onto two lines at a syllable break (SPLIT), and only that tile shrinks further. */
-const SPLIT={GLUTAMATE:5,SEROTONIN:4,DOPAMINE:4,DENDRITE:3,CAFFEINE:3,NUCLEUS:2,TOASTER:4,RESTING:4,POTASSIUM:5,COMPLETED:3,SEPARATED:3};
+const SPLIT={GLUTAMATE:5,SEROTONIN:4,DOPAMINE:4,DENDRITE:3,NUCLEUS:2,TOASTER:4,RESTING:4,POTASSIUM:5,COMPLETED:3,SEPARATED:3};
 function splitWord(w){const i=SPLIT[w]||Math.ceil(w.length/2);return esc(w.slice(0,i))+'-<br>'+esc(w.slice(i))}
 function fitTiles(){
   if(!E)return;
